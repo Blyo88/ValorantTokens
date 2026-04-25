@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Valorant Tokens</title>
+    <link rel="stylesheet" href="./styles.css?v=9" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <button class="brand" type="button" data-route="dashboard">
+          <span class="brand-mark">AT</span>
+          <span>Valorant Tokens</span>
+        </button>
+
+        <button class="game-select" type="button" id="gameSelectButton">
+          <span class="game-chip">VL</span>
+          Valorant
+          <span class="chevron">v</span>
+        </button>
+
+        <nav class="nav-list" aria-label="Primary">
+          <p class="nav-kicker">Compete</p>
+          <button class="nav-item active" type="button" data-route="dashboard">
+            <span class="nav-icon">01</span>
+            Dashboard
+          </button>
+          <button class="nav-item" type="button" data-route="matches">
+            <span class="nav-icon">02</span>
+            Matches
+          </button>
+          <button class="nav-item" type="button" data-route="settlement">
+            <span class="nav-icon">03</span>
+            Settlement
+          </button>
+
+          <p class="nav-kicker">Cashier</p>
+          <button class="nav-item" type="button" data-route="wallet">
+            <span class="nav-icon">04</span>
+            Wallet
+          </button>
+
+          <p class="nav-kicker">Account</p>
+          <button class="nav-item" type="button" data-route="auth">
+            <span class="nav-icon">05</span>
+            Login
+          </button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <label class="search-control" aria-label="Search players">
+            <span>/</span>
+            <input id="playerSearch" placeholder="Search players or match id" />
+          </label>
+          <div class="top-actions">
+            <span id="sessionState" class="status-pill">Signed out</span>
+            <button id="topAuthButton" class="button red compact" type="button">Login</button>
+            <button id="logoutButton" class="button ghost compact" type="button">Sign out</button>
+          </div>
+        </header>
+
+        <div id="appToast" class="toast" role="status" aria-live="polite"></div>
+
+        <section class="view auth-view" data-view="auth">
+          <div class="auth-hero">
+            <p class="online-pill"><span></span> Valorant-style skill matches</p>
+            <h1>Play <span>Matches</span>. Win Tokens.</h1>
+            <p class="hero-copy">Create an account, deposit mock funds, lock entry fees, and settle prize pools from one secure backend.</p>
+            <div class="hero-actions">
+              <button class="button red" type="button" data-auth-panel="login">Login</button>
+              <button class="button blue" type="button" data-auth-panel="register">Create account</button>
+            </div>
+          </div>
+
+          <div class="auth-card-grid">
+            <form id="loginForm" class="panel auth-panel active" data-auth-card="login">
+              <div class="panel-head">
+                <p class="panel-kicker">Returning player</p>
+                <h2>Login</h2>
+              </div>
+              <label>
+                Email
+                <input name="email" type="email" autocomplete="email" required />
+              </label>
+              <label>
+                Password
+                <input name="password" type="password" autocomplete="current-password" required />
+              </label>
+              <button class="button red" type="submit">Start session</button>
+            </form>
+
+            <form id="registerForm" class="panel auth-panel" data-auth-card="register">
+              <div class="panel-head">
+                <p class="panel-kicker">New player</p>
+                <h2>Register</h2>
+              </div>
+              <label>
+                Username
+                <input name="username" autocomplete="username" required minlength="3" maxlength="32" />
+              </label>
+              <label>
+                Email
+                <input name="email" type="email" autocomplete="email" required />
+              </label>
+              <label>
+                Password
+                <input name="password" type="password" autocomplete="new-password" required minlength="8" />
+              </label>
+              <button class="button blue" type="submit">Create account</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" data-view="dashboard">
+          <div class="page-title">
+            <p class="panel-kicker">Command center</p>
+            <h1>Arena Control</h1>
+            <p class="muted">Fast access to wallet, match creation, and settlement flows.</p>
+          </div>
+
+          <div class="hero-strip">
+            <div>
+              <p class="online-pill"><span></span> 96,709 players online</p>
+              <h2>Valorant money flow console</h2>
+              <p class="muted">Funds move from available to locked, then settle through the immutable ledger.</p>
+            </div>
+            <button class="button red" type="button" data-route="matches">Play now</button>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card red-glow">
+              <span>Prize routed</span>
+              <strong>$000,000,000</strong>
+            </article>
+            <article class="stat-card blue-glow">
+              <span>Matches settled</span>
+              <strong>000,000,000</strong>
+            </article>
+            <article class="stat-card purple-glow">
+              <span>Active matches</span>
+              <strong>000</strong>
+            </article>
+          </div>
+
+          <div class="quick-grid">
+            <button class="feature-card" type="button" data-route="wallet">
+              <span>Wallet</span>
+              Deposit funds and inspect locked balance.
+            </button>
+            <button class="feature-card" type="button" data-route="matches">
+              <span>Matches</span>
+              Create a paid match or join an existing queue.
+            </button>
+            <button class="feature-card" type="button" data-route="settlement">
+              <span>Settlement</span>
+              Report the winner and release locked funds.
+            </button>
+          </div>
+        </section>
+
+        <section class="view" data-view="wallet">
+          <div class="page-title">
+            <p class="panel-kicker">Cashier</p>
+            <h1>Wallet</h1>
+            <p id="userLine" class="muted">No user</p>
+          </div>
+
+          <div class="wallet-grid">
+            <article class="metric available">
+              <span>Available</span>
+              <strong id="availableBalance">0.0000</strong>
+            </article>
+            <article class="metric locked">
+              <span>Locked</span>
+              <strong id="lockedBalance">0.0000</strong>
+            </article>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head row">
+              <div>
+                <p class="panel-kicker">Mock deposit</p>
+                <h2>Add funds</h2>
+              </div>
+              <button id="refreshWalletButton" class="icon-button" type="button" aria-label="Refresh wallet">R</button>
+            </div>
+
+            <form id="depositForm" class="inline-form">
+              <label>
+                Amount
+                <input name="amount" inputmode="decimal" placeholder="25.0000" required />
+              </label>
+              <label>
+                Reference
+                <input name="referenceId" maxlength="64" placeholder="optional" />
+              </label>
+              <button class="button red" type="submit">Deposit</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" data-view="matches">
+          <div class="page-title">
+            <p class="panel-kicker">Queue</p>
+            <h1>Matches</h1>
+            <p class="muted">Create a match, then join it with another account to lock the entry fee.</p>
+          </div>
+
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-head">
+                <p class="panel-kicker">Host</p>
+                <h2>Create Match</h2>
+              </div>
+              <form id="createMatchForm" class="stack">
+                <label>
+                  Entry fee
+                  <input name="entryFee" inputmode="decimal" placeholder="10.0000" required />
+                </label>
+                <label>
+                  Max participants
+                  <input name="maxParticipants" type="number" min="2" max="10" value="2" required />
+                </label>
+                <button class="button red" type="submit">Create match</button>
+              </form>
+            </section>
+
+            <section class="panel match-card">
+              <div class="panel-head row">
+                <div>
+                  <p class="panel-kicker">Live match</p>
+                  <h2>Join Arena</h2>
+                </div>
+                <span class="live-badge">Live</span>
+              </div>
+              <form id="joinMatchForm" class="stack">
+                <label>
+                  Match ID
+                  <input name="matchId" placeholder="uuid" required />
+                </label>
+                <button class="button blue" type="submit">Join match</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" data-view="settlement">
+          <div class="page-title">
+            <p class="panel-kicker">Result desk</p>
+            <h1>Settlement</h1>
+            <p class="muted">Finish an ongoing match and release locked funds to the winner.</p>
+          </div>
+
+          <div class="two-column">
+            <section class="panel danger-panel">
+              <div class="panel-head row">
+                <div>
+                  <p class="panel-kicker">Funds locked</p>
+                  <h2>Submit Result</h2>
+                </div>
+                <span class="risk-badge">Final</span>
+              </div>
+              <form id="resultForm" class="stack">
+                <label>
+                  Match ID
+                  <input name="matchId" placeholder="uuid" required />
+                </label>
+                <label>
+                  Winner user ID
+                  <input name="winnerUserId" placeholder="uuid" required />
+                </label>
+                <button class="button red" type="submit">Settle match</button>
+              </form>
+            </section>
+
+            <section class="panel response-panel">
+              <div class="panel-head row">
+                <div>
+                  <p class="panel-kicker">System</p>
+                  <h2>Response</h2>
+                </div>
+                <button id="clearLogButton" class="icon-button" type="button" aria-label="Clear response">X</button>
+              </div>
+              <pre id="responseLog">{}</pre>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js?v=9"></script>
+  </body>
+</html>
