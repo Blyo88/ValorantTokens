@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum KycStatus {
+  PENDING  @map("pending")
+  VERIFIED @map("verified")
+  REJECTED @map("rejected")
+}
+
+enum LedgerType {
+  DEPOSIT    @map("deposit")
+  ENTRY      @map("entry")
+  WIN        @map("win")
+  FEE        @map("fee")
+  WITHDRAWAL @map("withdrawal")
+}
+
+enum MatchStatus {
+  WAITING  @map("waiting")
+  ONGOING  @map("ongoing")
+  FINISHED @map("finished")
+}
+
+enum ParticipantResult {
+  WIN     @map("win")
+  LOSE    @map("lose")
+  PENDING @map("pending")
+}
+
+model User {
+  id           String             @id @default(uuid()) @db.Uuid
+  username     String             @unique @db.VarChar(32)
+  email        String             @unique @db.VarChar(255)
+  passwordHash String             @map("password_hash")
+  kycStatus    KycStatus          @default(PENDING) @map("kyc_status")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  wallet       Wallet?
+  ledger       Ledger[]
+  created      Match[]            @relation("CreatedMatches")
+  participants MatchParticipant[]
+
+  @@map("users")
+}
+
+model Wallet {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @map("user_id") @db.Uuid
+  availableBalance Decimal  @default(0) @map("available_balance") @db.Decimal(19, 4)
+  lockedBalance    Decimal  @default(0) @map("locked_balance") @db.Decimal(19, 4)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallets")
+}
+
+model Ledger {
+  id             String     @id @default(uuid()) @db.Uuid
+  userId         String     @map("user_id") @db.Uuid
+  amount         Decimal    @db.Decimal(19, 4)
+  type           LedgerType
+  referenceId    String     @map("reference_id") @db.VarChar(64)
+  availableDelta Decimal    @default(0) @map("available_delta") @db.Decimal(19, 4)
+  lockedDelta    Decimal    @default(0) @map("locked_delta") @db.Decimal(19, 4)
+  metadata       Json?
+  createdAt      DateTime   @default(now()) @map("created_at")
+  user           User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, type, referenceId])
+  @@index([userId, createdAt])
+  @@index([referenceId])
+  @@map("ledger_entries")
+}
+
+model Match {
+  id              String             @id @default(uuid()) @db.Uuid
+  entryFee        Decimal            @map("entry_fee") @db.Decimal(19, 4)
+  prizePool       Decimal            @default(0) @map("prize_pool") @db.Decimal(19, 4)
+  platformFee     Decimal            @default(0) @map("platform_fee") @db.Decimal(19, 4)
+  status          MatchStatus        @default(WAITING)
+  maxParticipants Int                @default(2) @map("max_participants")
+  createdBy       String             @map("created_by") @db.Uuid
+  createdAt       DateTime           @default(now()) @map("created_at")
+  finishedAt      DateTime?          @map("finished_at")
+  creator         User               @relation("CreatedMatches", fields: [createdBy], references: [id], onDelete: Restrict)
+  participants    MatchParticipant[]
+
+  @@index([status])
+  @@index([createdBy])
+  @@map("matches")
+}
+
+model MatchParticipant {
+  id        String            @id @default(uuid()) @db.Uuid
+  matchId   String            @map("match_id") @db.Uuid
+  userId    String            @map("user_id") @db.Uuid
+  result    ParticipantResult @default(PENDING)
+  joinedAt  DateTime          @default(now()) @map("joined_at")
+  match     Match             @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([matchId, userId])
+  @@index([userId])
+  @@map("match_participants")
+}
